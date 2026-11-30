@@ -412,11 +412,11 @@ func (p *Parser) addCommentsToType(obj gotypes.Object, t *types.Type) {
 			t.CommentLines = newLines
 
 		case isTypeAlias(obj.Type()):
-			// Ignore mismatched comments from obj because it's an alias.
-			// This can only be hit if gotypesalias is enabled.
+			// Keep the original type's comments rather than the alias's,
+			// but warn if their generator tags differ.
 			if !reflect.DeepEqual(minimize(oldLines), minimize(newLines)) {
 				klog.Warningf(
-					"Mismatched comments on type %v.\n  Using comments:\n%s\n  Ignoring comments from type alias:\n%s\n",
+					"Mismatched generator tags in comments on type %v.\n  Using comments:\n%s\n  Ignoring comments from type alias:\n%s\n",
 					t.GoType,
 					formatCommentBlock(oldLines),
 					formatCommentBlock(newLines),
@@ -424,15 +424,12 @@ func (p *Parser) addCommentsToType(obj gotypes.Object, t *types.Type) {
 			}
 
 		case !isTypeAlias(obj.Type()):
-			// Overwrite existing comments with ones from obj because obj is not an alias.
-			// If gotypesalias is enabled, this should mean we found the "real"
-			// type, not an alias.  If gotypesalias is disabled, we can end up
-			// overwriting the "real" comments with an alias's comments, but
-			// it is not clear if we can assume which one is the "real" one.
+			// Replace the alias's comments with the original type's comments,
+			// but warn if their generator tags differ.
 			t.CommentLines = newLines
 			if !reflect.DeepEqual(minimize(oldLines), minimize(newLines)) {
 				klog.Warningf(
-					"Mismatched comments on type %v.\n  Using comments:\n%s\n  Ignoring comments from possible type alias:\n%s\n",
+					"Mismatched generator tags in comments on type %v.\n  Using comments:\n%s\n  Ignoring comments from type alias:\n%s\n",
 					t.GoType,
 					formatCommentBlock(newLines),
 					formatCommentBlock(oldLines),
@@ -451,12 +448,11 @@ func (p *Parser) addCommentsToType(obj gotypes.Object, t *types.Type) {
 			t.SecondClosestCommentLines = newLines
 
 		case isTypeAlias(obj.Type()):
-			// Ignore mismatched comments from obj because it's an alias.
-			// This can only be hit if gotypesalias is enabled.
+			// Keep the original type's detached comments rather than the alias's,
+			// but warn if their generator tags differ.
 			if !reflect.DeepEqual(minimize(oldLines), minimize(newLines)) {
-				// ignore mismatched comments from obj because it's an alias
 				klog.Warningf(
-					"Mismatched secondClosestCommentLines on type %v.\n  Using comments:\n%s\n  Ignoring comments from type alias:\n%s\n",
+					"Mismatched generator tags in secondClosestCommentLines on type %v.\n  Using comments:\n%s\n  Ignoring comments from type alias:\n%s\n",
 					t.GoType,
 					formatCommentBlock(oldLines),
 					formatCommentBlock(newLines),
@@ -464,15 +460,12 @@ func (p *Parser) addCommentsToType(obj gotypes.Object, t *types.Type) {
 			}
 
 		case !isTypeAlias(obj.Type()):
-			// Overwrite existing comments with ones from obj because obj is not an alias.
-			// If gotypesalias is enabled, this should mean we found the "real"
-			// type, not an alias.  If gotypesalias is disabled, we can end up
-			// overwriting the "real" comments with an alias's comments, but
-			// it is not clear if we can assume which one is the "real" one.
+			// Replace the alias's detached comments with the original type's,
+			// but warn if their generator tags differ.
 			t.SecondClosestCommentLines = newLines
 			if !reflect.DeepEqual(minimize(oldLines), minimize(newLines)) {
 				klog.Warningf(
-					"Mismatched secondClosestCommentLines on type %v.\n  Using comments:\n%s\n  Ignoring comments from possible type alias:\n%s\n",
+					"Mismatched generator tags in secondClosestCommentLines on type %v.\n  Using comments:\n%s\n  Ignoring comments from type alias:\n%s\n",
 					t.GoType,
 					formatCommentBlock(newLines),
 					formatCommentBlock(oldLines),

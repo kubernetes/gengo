@@ -91,6 +91,16 @@ func TestAliasCommentWarnings(t *testing.T) {
 				if warned := strings.Contains(logs.String(), "Mismatched"); warned != tc.warn {
 					t.Errorf("warning = %v, want %v; logs:\n%s", warned, tc.warn, logs.String())
 				}
+				if tc.warn {
+					commentKind := "comments"
+					if strings.HasPrefix(variant.name, "detached/") {
+						commentKind = "secondClosestCommentLines"
+					}
+					wantWarning := "Mismatched generator tags in " + commentKind + " on type"
+					if !strings.Contains(logs.String(), wantWarning) {
+						t.Errorf("missing warning %q; logs:\n%s", wantWarning, logs.String())
+					}
+				}
 				if !reflect.DeepEqual(got.CommentLines, want.CommentLines) {
 					t.Errorf("attached comments = %q, want %q", got.CommentLines, want.CommentLines)
 				}
